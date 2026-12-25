@@ -1,0 +1,43 @@
+name: Arabic brand name
+
+on:
+  push:
+    paths:
+      - '.github/workflows/arabic-brand.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Use الفيديوهات الحرة in Arabic resources
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          res = Path('PipePipeClient/app/src/main/res')
+          n = 0
+          for d in sorted(res.glob('values-ar*')):
+              for p in sorted(d.glob('*.xml')):
+                  s = p.read_text(encoding='utf-8')
+                  s2 = s.replace('FreeVids', 'الفيديوهات الحرة')
+                  if s2 != s:
+                      p.write_text(s2, encoding='utf-8')
+                      n += 1
+                      print('updated', p)
+          print('files updated:', n)
+          PY
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Use الفيديوهات الحرة in Arabic app texts [skip ci]" || echo "nothing to commit"
+          git push || true
