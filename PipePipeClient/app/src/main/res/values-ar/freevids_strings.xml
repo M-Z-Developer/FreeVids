@@ -318,5 +318,4 @@
     <string name="player_live_window_failure">تعذّر اللحاق بالبث المباشر.</string>
     <string name="settings_category_errors_title">الأخطاء</string>
     <string name="report_all_panel_errors">السماح بالإبلاغ عن كل أخطاء لوحة الأخطاء</string>
-    <string name="license_notice">تنويه الترخيص: الفيديوهات الحرة نسخة معدلة غير رسمية (fork) من تطبيقي PipePipe (https://github.com/InfinityLoop1308/PipePipe) وNewPipe (https://github.com/TeamNewPipe/NewPipe)، ولا ندعي ملكية المشروع الأصلي ولا اسمه ولا كوده. التطبيق موزّع تحت رخصة GNU GPL v3.0، وتبقى جميع التراخيص والحقوق وحقوق النشر الأصلية لأصحابها. الكود المصدري: https://github.com/InfinityLoop1308/PipePipe و https://github.com/M-Z-Developer/FreeVids</string>
 </resources>
