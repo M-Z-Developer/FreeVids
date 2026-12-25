@@ -329,9 +329,9 @@
 <!-- About -->
 <string name="title_activity_about_new">About FreeVids</string>
 <string name="tab_about">About</string>
-<string name="app_description_new">A FLOSS Android app to let you browse YouTube, NicoNico and BiliBili freely </string>
+<string name="app_description_new">FreeVids is a light, modified version of the open-source PipePipe app (a fork of NewPipe) that lets you browse, stream and download videos from YouTube and supported services, without ads. Features include background and popup playback, downloads, subscriptions and playlists, SponsorBlock and DeArrow, PeerTube plugin support, a modern dark theme and a full Arabic interface.</string>
 <string name="contribution_title">Contribute</string>
-<string name="contribution_encouragement">Whether you have ideas of; translation, design changes, code cleaning, or real heavy code changes—help is always welcome. The more is done the better it gets!</string>
+<string name="contribution_encouragement">FreeVids is maintained at https://github.com/M-Z-Developer/FreeVids. Bug reports, translations, design ideas and code changes are welcome there.</string>
 <string name="donation_title">Donate</string>
 <!-- History -->
 <string name="title_activity_history">History</string>
@@ -923,9 +923,9 @@
 <string name="random_play_order_summary">Automatically shuffle your local playlists when playing in the background</string>
 <string name="update_log">### New Features\n\n- Significantly improved subscription update speed and reduced memory usage\n- Added support for sorting comments\n- Added support for YouTube Stable Volume (enable in Advanced Settings)\n- Downloaded files now embed the video title, uploader, and thumbnail\n- Added support for embedding SponsorBlock segments as chapters in downloaded files\n\n### Bug Fixes\n\n- Fixed an issue where all YouTube videos failed to play under certain conditions\n- Fixed an issue where downloading YouTube videos could sometimes select the wrong audio track\n- Fixed abnormal player page UI under certain conditions\n- Fixed audio/video out-of-sync issues in the player under certain conditions\n- Fixed an issue where background playback volume failed to restore after receiving a notification\n- Fixed an issue where long-pressing to fast-forward during a livestream could cause abnormal playback speed\n- Fixed an issue where YouTube video quality dropped to the lowest setting and could not be switched under certain conditions\n- Fixed an issue where channel group icons could sometimes change unexpectedly\n- Fixed abnormal thumbnail display for NicoNico\n- Fixed several crashes occurring under specific conditions\n\n### Behavior Changes\n\n- Improved error display and wording\n- Improved thumbnail display for vertical videos\n- Collapsed parent comments of replies by default\n- Removed the now-unavailable BiliBili SponsorBlock</string>
 <string name="speeding_playback_title">Long-press to speeding the playback</string>
-<string name="view_on_github">View on GitHub</string>
+<string name="view_on_github">View source code on GitHub</string>
 <string name="donation_dialog_title">Support the Project</string>
-<string name="donation_dialog_message">Thank you for using FreeVids! If you find it useful, please consider becoming a supporter on Ko-Fi. Your support is important to me and helps me add more exciting new features. Every bit counts! 😇</string>
+<string name="donation_dialog_message">Thank you for using FreeVids! FreeVids is a free, open-source app made without ads. If you find it useful and want to support its development, you can donate here: https://mz.at.ua/donate/index.html</string>
 <string name="fullscreen_gesture_control_summary">Use gestures to enter / exit fullscreen. Disables playback speed gesture control</string>
 <string name="fullscreen_gesture_control_title">Fullscreen gesture control</string>
 <string name="require_audio_focus_summary">Make sure only FreeVids is playing audio</string>
@@ -1329,4 +1329,6 @@ Only add repositories you trust.</string>
 <string name="player_live_window_failure">Could not catch up to the live stream.</string>
 <string name="settings_category_errors_title">Errors</string>
 <string name="report_all_panel_errors">Allow reporting all errors from the error panel</string>
+    <string name="license_notice">License notice: FreeVids is an unofficial modified version (fork) of PipePipe (https://github.com/InfinityLoop1308/PipePipe) and NewPipe (https://github.com/TeamNewPipe/NewPipe). We do not claim ownership of the original project, its name or its code. FreeVids is distributed under the GNU General Public License v3.0, and every original license, attribution and copyright notice remains with its respective authors. Source code: https://github.com/InfinityLoop1308/PipePipe and https://github.com/M-Z-Developer/FreeVids</string>
+    <string name="website_url_label">Website</string>
 </resources>

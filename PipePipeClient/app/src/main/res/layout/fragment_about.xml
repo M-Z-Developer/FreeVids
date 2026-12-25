@@ -83,5 +83,13 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:text="@string/sponsor_promote" />
-    </LinearLayout>
+    
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="10dp"
+            android:text="@string/license_notice"
+            android:textAppearance="@android:style/TextAppearance.Small" />
+
+</LinearLayout>
 </androidx.core.widget.NestedScrollView>

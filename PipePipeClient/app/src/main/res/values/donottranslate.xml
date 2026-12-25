@@ -17,9 +17,9 @@
     <string name="sha1">SHA-1</string>
     <string name="recaptcha">reCAPTCHA</string>
     <string name="github_url">https://github.com/M-Z-Developer/FreeVids/issues</string>
-    <string name="donation_url">https://ko-fi.com/pipepipe</string>
-    <string name="website_url">https://newpipe.net/</string>
-    <string name="privacy_policy_url">https://newpipe.net/legal/privacy/</string>
+    <string name="donation_url">https://mz.at.ua/donate/index.html</string>
+    <string name="website_url">https://github.com/M-Z-Developer/FreeVids</string>
+    <string name="privacy_policy_url">https://github.com/M-Z-Developer/FreeVids</string>
     <string name="service_kiosk_string">%1$s/%2$s</string>
     <string name="youtube">YouTube</string>
     <string name="soundcloud">SoundCloud</string>

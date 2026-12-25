@@ -318,4 +318,13 @@
     <string name="player_live_window_failure">تعذّر اللحاق بالبث المباشر.</string>
     <string name="settings_category_errors_title">الأخطاء</string>
     <string name="report_all_panel_errors">السماح بالإبلاغ عن كل أخطاء لوحة الأخطاء</string>
+    <string name="app_description_new">الفيديوهات الحرة هو نسخة معدلة خفيفة من تطبيق PipePipe مفتوح المصدر (المشتق من NewPipe)، تتيح لك استعراض وتنزيل الفيديوهات من يوتيوب والخدمات المدعومة بدون إعلانات. المميزات: التشغيل في الخلفية والنافذة المنبثقة، التنزيلات، الاشتراكات وقوائم التشغيل، SponsorBlock وDeArrow، دعم إضافة PeerTube، وضع مظلم عصري، وواجهة عربية كاملة.</string>
+    <string name="title_activity_about_new">عن الفيديوهات الحرة</string>
+    <string name="tab_about">حول</string>
+    <string name="contribution_title">المساهمة</string>
+    <string name="contribution_encouragement">مستودع الفيديوهات الحرة على https://github.com/M-Z-Developer/FreeVids — البلاغات والترجمات والأفكار والتعديلات البرمجية مرحّب بها هناك.</string>
+    <string name="donation_title">التبرع</string>
+    <string name="donation_dialog_message">شكرًا لاستخدامك الفيديوهات الحرة! التطبيق مجاني ومفتوح المصدر وبلا إعلانات. إذا أعجبك وترغب بدعم تطويره يمكنك التبرع من هنا: https://mz.at.ua/donate/index.html</string>
+    <string name="license_notice">تنويه الترخيص: الفيديوهات الحرة نسخة معدلة غير رسمية (fork) من تطبيقي PipePipe (https://github.com/InfinityLoop1308/PipePipe) وNewPipe (https://github.com/TeamNewPipe/NewPipe)، ولا ندعي ملكية المشروع الأصلي ولا اسمه ولا كوده. التطبيق موزّع تحت رخصة GNU GPL v3.0، وتبقى جميع التراخيص والحقوق وحقوق النشر الأصلية لأصحابها. الكود المصدري: https://github.com/InfinityLoop1308/PipePipe و https://github.com/M-Z-Developer/FreeVids</string>
+    <string name="view_on_github">الكود المصدري على GitHub</string>
 </resources>
