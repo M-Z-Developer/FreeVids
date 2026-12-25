@@ -1,0 +1,40 @@
+name: Fix colors xml
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-colors.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix broken color line and validate xml
+        run: |
+          set -e
+          python3 - <<'EOF'
+          from pathlib import Path
+          import xml.dom.minidom
+          p = Path('PipePipeClient/app/src/main/res/values/colors.xml')
+          s = p.read_text(encoding='utf-8')
+          bad = '<color name="defaultIconTint"?android:attr/textColorPrimary</color>'
+          if bad in s:
+              s = s.replace(bad, '<color name="defaultIconTint">?attr/textColorPrimary</color>')
+              p.write_text(s, encoding='utf-8')
+              print('fixed defaultIconTint')
+          xml.dom.minidom.parseString(p.read_text(encoding='utf-8'))
+          print('colors.xml valid')
+          EOF
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Fix broken colors.xml line [skip ci]" || echo "nothing to commit"
+          git push || true
