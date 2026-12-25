@@ -1,0 +1,28 @@
+name: Own repo links, update source, about and license
+
+on:
+  push:
+    paths:
+      - '.github/workflows/brand-external.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 .github/scripts/brand_external.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Own repo links, update source, about text and license notice [skip ci]" || echo "nothing to commit"
+          git push || true
