@@ -31,7 +31,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 public class NewPipeRecyclerView extends RecyclerView {
-    private static final String TAG = "NewPipeRecyclerView";
+    private static final String TAG = "FreeVidsRecyclerView";
 
     private final Rect focusRect = new Rect();
     private final Rect tempFocus = new Rect();

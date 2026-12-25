@@ -113,7 +113,7 @@ public class BackupSettingsFragment extends BasePreferenceFragment {
             NoFileManagerSafeGuard.launchSafe(
                     requestExportPathLauncher,
                     StoredFileHelper.getNewPicker(requireContext(),
-                            "PipePipeData-" + exportDateFormat.format(new Date()) + ".zip",
+                            "FreeVidsData-" + exportDateFormat.format(new Date()) + ".zip",
                             ZIP_MIME_TYPE, getImportExportDataUri()),
                     TAG,
                     getContext()
@@ -183,7 +183,7 @@ public class BackupSettingsFragment extends BasePreferenceFragment {
             NoFileManagerSafeGuard.launchSafe(
                     exportSettingsOnlyLauncher,
                     StoredFileHelper.getNewPicker(requireContext(),
-                            "PipePipeSettings-" + exportDateFormat.format(new Date())
+                            "FreeVidsSettings-" + exportDateFormat.format(new Date())
                                     + ".json",
                             "application/json", getImportExportDataUri()),
                     TAG, getContext());

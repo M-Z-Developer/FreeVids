@@ -22,7 +22,7 @@ import org.json.JSONObject
  */
 object CastProtocol {
     const val SERVICE_TYPE = "_pipepipe-cast._tcp."
-    const val SERVICE_NAME_PREFIX = "PipePipe-"
+    const val SERVICE_NAME_PREFIX = "FreeVids-"
     const val TXT_ID = "id"
     const val TXT_NAME = "name"
 
