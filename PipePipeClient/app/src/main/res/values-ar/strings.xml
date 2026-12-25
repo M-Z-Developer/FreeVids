@@ -50,7 +50,7 @@
     <string name="all">الجميع</string>
     <string name="video">الفيديو</string>
     <string name="settings_category_downloads_title">التنزيل</string>
-    <string name="tab_about">عن التطبيق</string>
+    <string name="tab_about">حول</string>
     <string name="title_activity_history">التاريخ</string>
     <string name="action_history">التاريخ</string>
     <string name="open_in_popup_mode">فتح في وضع منبثق</string>
@@ -127,10 +127,10 @@
     <string name="settings_file_charset_title">السماح بالرموز في أسماء الملفات</string>
     <string name="charset_letters_and_digits">الحروف والأرقام</string>
     <string name="charset_most_special_characters">معظم الأحرف الخاصة</string>
-    <string name="contribution_title">ساهم</string>
-    <string name="contribution_encouragement">إذا كانت لديك أفكار تخص الترجمة، أو تغييرات في التصميم، أو تنظيف وتحسين الشفرة البرمجية، أو تعديلات عميقة عليها، فتذكّر أنّ مساعدتك دائمًا موضع ترحيب. وكلما أتممنا شيئًا كان ذلك أفضل!</string>
-    <string name="view_on_github">عرض على GitHub</string>
-    <string name="donation_title">تبرع</string>
+    <string name="contribution_title">المساهمة</string>
+    <string name="contribution_encouragement">مستودع الفيديوهات الحرة على https://github.com/M-Z-Developer/FreeVids — البلاغات والترجمات والأفكار والتعديلات البرمجية مرحّب بها هناك.</string>
+    <string name="view_on_github">الكود المصدري على GitHub</string>
+    <string name="donation_title">التبرع</string>
     <string name="delete_item_search_history">هل تريد حذف هذا العنصر من سجل البحث؟</string>
     <string name="main_page_content">محتوى الشاشة الرئيسية</string>
     <string name="blank_page_summary">صفحة فارغة</string>
@@ -894,7 +894,7 @@
     <string name="random_play_order_summary">خلط قوائم التشغيل المحلية تلقائيًا عند التشغيل في الخلفية</string>
     <string name="speeding_playback_title">اضغط مطولًا لتسريع التشغيل</string>
     <string name="donation_dialog_title">دعم المشروع</string>
-    <string name="donation_dialog_message">شكرًا لاستخدامك الفيديوهات الحرة! إذا وجدته مفيدًا، فكّر في أن تصبح داعمًا على Ko-Fi. دعمك مهم بالنسبة لي ويساعدني في إضافة ميزات جديدة مثيرة. كل مساهمة تُحتسب! 😇</string>
+    <string name="donation_dialog_message">شكرًا لاستخدامك الفيديوهات الحرة! التطبيق مجاني ومفتوح المصدر وبلا إعلانات. إذا أعجبك وترغب بدعم تطويره يمكنك التبرع من هنا: https://mz.at.ua/donate/index.html</string>
     <string name="fullscreen_gesture_control_summary">استخدام الإيماءات للدخول/الخروج من ملء الشاشة</string>
     <string name="fullscreen_gesture_control_title">التحكم بإيماءة ملء الشاشة</string>
     <string name="require_audio_focus_summary">التأكد من أن الفيديوهات الحرة فقط من يشغّل الصوت</string>
@@ -914,13 +914,13 @@
     <string name="success">تم بنجاح</string>
     <string name="settings_category_proxy_title">الوكيل (للداعمين)</string>
     <string name="proxy_token_title">الرمز</string>
-    <string name="proxy_token_summary">ألصق رمزك هنا. يمكنك الحصول على رمزك عبر التبرع على Ko-fi.</string>
+    <string name="proxy_token_summary">الصق رمز البروكسي هنا إن كان لديك واحد.</string>
     <string name="enable_proxy_title">تفعيل الوكيل</string>
     <string name="enable_proxy_summary">تجاوز حظر IP والقيود العمرية من يوتيوب بدون تسجيل دخول</string>
     <string name="check_token_validity">فحص صلاحية الرمز</string>
     <string name="valid_until">صالح حتى</string>
     <string name="token_expired">انتهت صلاحية الرمز</string>
-    <string name="subscription_kofi_title">كن داعمًا على Ko-fi</string>
+    <string name="subscription_kofi_title">ادعم الفيديوهات الحرة</string>
     <string name="show_stream_details">عرض تفاصيل البث</string>
     <string name="show_prerelease_description">يتم تحديث الإصدارات التجريبية بشكل أسرع، لكنها قد تحتوي أخطاءً</string>
     <string name="show_prerelease_title">عرض الإصدارات التجريبية المسبقة</string>
@@ -1028,8 +1028,8 @@
     <string name="error_report_notification_title_new">واجه الفيديوهات الحرة خطأ، اضغط للتقرير</string>
     <string name="error_report_open_issue_button_text_new">تقرير على GitHub</string>
     <string name="msg_running_new">يقوم الفيديوهات الحرة بالتنزيل</string>
-    <string name="title_activity_about_new">حول الفيديوهات الحرة</string>
-    <string name="app_description_new">تطبيق أندرويد مجاني ومفتوح المصدر (FLOSS) يتيح لك تصفح يوتيوب وNicoNico وBiliBili بحرية</string>
+    <string name="title_activity_about_new">عن الفيديوهات الحرة</string>
+    <string name="app_description_new">الفيديوهات الحرة هو نسخة معدلة خفيفة من تطبيق PipePipe مفتوح المصدر (المشتق من NewPipe)، تتيح لك استعراض وتنزيل الفيديوهات من يوتيوب والخدمات المدعومة بدون إعلانات. المميزات: التشغيل في الخلفية والنافذة المنبثقة، التنزيلات، الاشتراكات وقوائم التشغيل، SponsorBlock وDeArrow، دعم إضافة PeerTube، وضع مظلم عصري، وواجهة عربية كاملة.</string>
     <string name="app_update_notification_content_title_new">تحديث الفيديوهات الحرة متاح!</string>
     <string name="error_postprocessing_stopped_new">تم إغلاق الفيديوهات الحرة أثناء العمل على الملف</string>
     <string name="feed_load_error_terminated_new">حساب منشئ المحتوى قد تم إنهاؤه.\nلن يتمكن الفيديوهات الحرة من تحميل هذه الخلاصة في المستقبل.\nهل تريد إلغاء الاشتراك من هذه القناة؟</string>
@@ -1039,4 +1039,5 @@
     <string name="paid_content_new">يتوفر هذا المحتوى فقط للمستخدمين الذين دفعوا مقابله، لذلك لا يمكن بثه أو تنزيله عبر الفيديوهات الحرة.</string>
     <string name="playback_speed_gesture_control_title">اسحب للتحكم في سرعة التشغيل</string>
     <string name="playback_speed_gesture_control_summary">اسحب من المنتصف للتحكم في سرعة التشغيل. يؤدي ذلك إلى تعطيل إيماء التحكم في وضع ملء الشاشة</string>
+    <string name="license_notice">تنويه الترخيص: الفيديوهات الحرة نسخة معدلة غير رسمية (fork) من تطبيقي PipePipe (https://github.com/InfinityLoop1308/PipePipe) وNewPipe (https://github.com/TeamNewPipe/NewPipe)، ولا ندعي ملكية المشروع الأصلي ولا اسمه ولا كوده. التطبيق موزّع تحت رخصة GNU GPL v3.0، وتبقى جميع التراخيص والحقوق وحقوق النشر الأصلية لأصحابها. الكود المصدري: https://github.com/InfinityLoop1308/PipePipe و https://github.com/M-Z-Developer/FreeVids</string>
 </resources>

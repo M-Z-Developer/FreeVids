@@ -952,13 +952,13 @@
 <string name="success">Success</string>
 <string name="settings_category_proxy_title">Proxy (Supporters)</string>
 <string name="proxy_token_title">Token</string>
-<string name="proxy_token_summary">Paste your token here. You can get your token through a Ko-fi donation.</string>
+<string name="proxy_token_summary">Paste your proxy token here if you have one.</string>
 <string name="enable_proxy_title">Enable Proxy</string>
 <string name="enable_proxy_summary">Bypass YouTube IP blocking &amp; age restrictions without login</string>
 <string name="check_token_validity">Check token validity</string>
 <string name="valid_until">Valid until</string>
 <string name="token_expired">Token expired</string>
-<string name="subscription_kofi_title">Become a supporter on Ko-fi</string>
+<string name="subscription_kofi_title">Support FreeVids</string>
 <string name="show_stream_details">Show stream details</string>
 <string name="show_prerelease_description">Pre-releases update faster, but may contain some bugs</string>
 <string name="show_prerelease_title">Show pre-releases</string>
@@ -1239,7 +1239,7 @@ Only add repositories you trust.</string>
 <string name="plugin_author">by %s</string>
 <string name="service_instances_title">%s instances</string>
 <string name="service_instances_summary">Select the instances you use</string>
-<string name="plugins_add_awesome_repository">Add awesome-pipepipe-plugins</string>
+<string name="plugins_add_awesome_repository">Add community plugin repository</string>
 <string name="plugins_add_awesome_repository_summary">Community-curated plugin repository</string>
 <string name="plugins_show_nsfw_title">Show NSFW plugins</string>
 <string name="plugins_show_nsfw_summary">List plugins marked as NSFW in the available plugins</string>

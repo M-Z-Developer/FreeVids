@@ -230,7 +230,7 @@ public class MainActivity extends AppCompatActivity {
         MissingPluginHelper.checkOnStart(this);
         String lastAnnouncementId = prefs.getString("last_announcement_id", null);
         try {
-            NewPipe.getDownloader().getAsync("https://github.com/InfinityLoop1308/PipePipe/wiki/Announcement", resp -> {
+            NewPipe.getDownloader().getAsync("https://raw.githubusercontent.com/M-Z-Developer/FreeVids/main/.github/announcement.txt", resp -> {
                 AnnouncementParser.ParsedResult result = parseContentsBeforeId(resp.responseBody(), lastAnnouncementId);
                 if(result.latestId != null) {
                     Handler handler = new Handler(Looper.getMainLooper());
