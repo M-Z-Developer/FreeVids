@@ -179,7 +179,7 @@ public class App extends MultiDexApplication {
         // videos never start and others freeze after about a minute.
         final String reconciledClient = "visionos";
 
-        if (!reconciledClient.equals(selectedClient)) {
+        if (!reconciledClient.equals(prefs.getString(playerClientKey, null))) {
             prefs.edit().putString(playerClientKey, reconciledClient).apply();
         }
         NewPipe.setYoutubePlayerClient(reconciledClient);
