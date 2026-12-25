@@ -29,8 +29,8 @@ public final class FreeVidsBootstrap {
     private static final String PLUGIN_REPO =
             "https://github.com/M-Z-Developer/FreeVids-Plugins/releases/download/repo/index.json";
     private static final String DEFAULT_PEERTUBE =
-            "{"instances":[{"name":"ميون","url":"https://meyon.com.ye"},"
-            + "{"name":"TILvids","url":"https://tilvids.com"}]}";
+            "{\"instances\":[{\"name\":\"ميون\",\"url\":\"https://meyon.com.ye\"},"
+            + "{\"name\":\"TILvids\",\"url\":\"https://tilvids.com\"}]}";
 
     private FreeVidsBootstrap() {
     }
