@@ -1,0 +1,57 @@
+name: Dedupe Arabic strings
+
+on:
+  push:
+    paths:
+      - '.github/workflows/dedupe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dedupe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove duplicate Arabic strings
+        run: |
+          set -e
+          python3 - <<'EOF'
+          import re
+          from pathlib import Path
+          base = Path('PipePipeClient/app/src/main/res/values-ar')
+          main = base / 'strings.xml'
+          extra = base / 'freevids_strings.xml'
+          names = set(re.findall(r'<string\s+name="([^"]+)"', main.read_text(encoding='utf-8')))
+          s = extra.read_text(encoding='utf-8')
+          pat = re.compile(r'\s*<string\s+name="([^"]+)"[^>]*>.*?</string>', re.S)
+          removed = []
+          def repl(m):
+              if m.group(1) in names:
+                  removed.append(m.group(1))
+                  return ''
+              return m.group(0)
+          s2 = pat.sub(repl, s)
+          extra.write_text(s2, encoding='utf-8')
+          print('removed', len(removed), removed[:50])
+          # remaining duplicates check across values-ar
+          seen = {}
+          dup = []
+          for f in base.glob('*.xml'):
+              for n in re.findall(r'<string\s+name="([^"]+)"', f.read_text(encoding='utf-8')):
+                  if n in seen:
+                      dup.append((n, seen[n], f.name))
+                  seen[n] = f.name
+          print('remaining dups:', dup[:30])
+          if dup:
+              raise SystemExit('duplicates remain')
+          EOF
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Remove duplicate Arabic string resources [skip ci]" || echo "nothing to commit"
+          git push || true
