@@ -1,0 +1,28 @@
+name: Bootstrap fix and plugin repo
+
+on:
+  push:
+    paths:
+      - '.github/workflows/bootstrap-fix.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 .github/scripts/bootstrap_fix.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Add bootstrap class in right place; point plugins to FreeVids-Plugins repo [skip ci]" || echo "nothing to commit"
+          git push || true
