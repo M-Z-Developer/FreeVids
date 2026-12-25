@@ -1,0 +1,26 @@
+name: Fix YouTube playback
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-youtube.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: python3 .github/scripts/fix_youtube_playback.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "YouTube: direct client and no stale media cache; bump 5.7.2 [skip ci]" || echo "nothing to commit"
+          git push || true
