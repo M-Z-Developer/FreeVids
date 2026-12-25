@@ -75,7 +75,7 @@ object PluginManager {
 
     /** Official repository, always listed while plugins are enabled and not removable. */
     const val BUILTIN_REPOSITORY =
-        "https://github.com/InfinityLoop1308/PipePipe-builtin-plugins/releases/download/repo/index.json"
+        "https://github.com/M-Z-Developer/FreeVids-Plugins/releases/download/repo/index.json"
 
     /** Community repository, offered as a one-tap addition in the plugin settings. */
     const val AWESOME_REPOSITORY =
