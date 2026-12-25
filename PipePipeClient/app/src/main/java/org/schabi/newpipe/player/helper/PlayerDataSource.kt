@@ -92,7 +92,9 @@ class PlayerDataSource(
     ): DataSource.Factory = CacheFactory(context, transferListener, upstream, cacheKeyFactory)
 
     private fun source(headers: Map<String, String>, cache: Boolean): DataSource.Factory =
-        httpFactory(headers).let { if (cache) cached(it) else cacheless(it) }
+        // FreeVids: never wrap streaming in the on-disk ExoPlayer cache. Reusing a partial cached
+        // chunk made videos freeze at the cached position until app data was cleared.
+        httpFactory(headers).let { cacheless(it) }
 
     /** Wraps a custom playback source in the same disk cache used by other media sources. */
     fun getCacheDataSourceFactory(
@@ -155,18 +157,18 @@ class PlayerDataSource(
     // region YouTube
 
     fun youtubeDashFactory(): DashMediaSource.Factory =
-        dashFactory(cached(youtubeHttpFactory(rangeParameter = true, rnParameter = true)))
+        dashFactory(cacheless(youtubeHttpFactory(rangeParameter = true, rnParameter = true)))
 
     fun youtubeHlsFactory(): HlsMediaSource.Factory =
         HlsMediaSource.Factory(
-            cached(youtubeHttpFactory(rangeParameter = false, rnParameter = false))
+            cacheless(youtubeHttpFactory(rangeParameter = false, rnParameter = false))
         ).setExtractorFactory(
             DefaultHlsExtractorFactory(DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS, true)
         )
 
     fun youtubeProgressiveFactory(): ProgressiveMediaSource.Factory =
         ProgressiveMediaSource.Factory(
-            cached(youtubeHttpFactory(rangeParameter = false, rnParameter = true))
+            cacheless(youtubeHttpFactory(rangeParameter = false, rnParameter = true))
         ).setContinueLoadingCheckIntervalBytes(continueLoadingCheckIntervalBytes)
 
     private fun youtubeHttpFactory(

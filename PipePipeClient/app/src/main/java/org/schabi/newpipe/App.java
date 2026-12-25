@@ -175,16 +175,9 @@ public class App extends MultiDexApplication {
     public static void reconcileYoutubePlayerClient(@NonNull final Context context) {
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         final String playerClientKey = context.getString(R.string.youtube_player_client_key);
-        final boolean loggedIn = !TextUtils.isEmpty(prefs.getString(
-                context.getString(R.string.youtube_cookies_key), null));
-        final String defaultClient = loggedIn ? "mweb" : "visionos";
-        final String selectedClient = prefs.getString(playerClientKey, defaultClient);
-        final boolean allowed = loggedIn
-                ? "mweb".equals(selectedClient)
-                : "mweb".equals(selectedClient)
-                        || "visionos".equals(selectedClient)
-                        || "tv_samsung".equals(selectedClient);
-        final String reconciledClient = allowed ? selectedClient : defaultClient;
+        // FreeVids: always use the direct-URL VisionOS client. The mweb/SABR client made some
+        // videos never start and others freeze after about a minute.
+        final String reconciledClient = "visionos";
 
         if (!reconciledClient.equals(selectedClient)) {
             prefs.edit().putString(playerClientKey, reconciledClient).apply();

@@ -24,7 +24,7 @@ import java.util.Set;
 public final class FreeVidsBootstrap {
     private static final String TAG = "FreeVidsBootstrap";
     private static final String STATE_PREFS = "freevids_bootstrap";
-    private static final String DONE_KEY = "import_done_v1";
+    private static final String DONE_KEY = "import_done_v2";
     private static final String ASSET_DIR = "freevids_bootstrap";
     private static final String PLUGIN_REPO =
             "https://github.com/M-Z-Developer/FreeVids-Plugins/releases/download/repo/index.json";
@@ -102,6 +102,14 @@ public final class FreeVidsBootstrap {
                     }
                 }
             }
+
+            // 2.5) FreeVids: drop a saved SABR/mweb YouTube client choice so playback uses the
+            // reliable direct-URL client
+            prefs.edit()
+                    .remove("youtube_player_client_key")
+                    .remove("youtube_player_client")
+                    .remove("youtube_player_client_value")
+                    .apply();
 
             // 3) PeerTube instance list fallback, only when absent
             final String ptKey = "peertube_instance_list";
