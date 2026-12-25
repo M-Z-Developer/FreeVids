@@ -1,0 +1,58 @@
+name: Fix colors line 2
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-colors2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repair defaultIconTint line
+        run: |
+          set -e
+          python3 - <<'EOF'
+          import re
+          from pathlib import Path
+          import xml.dom.minidom
+          p = Path('PipePipeClient/app/src/main/res/values/colors.xml')
+          s = p.read_text(encoding='utf-8')
+          s2, n = re.subn(r'<color name="defaultIconTint"[^>]*>\?*[^<]*</color>',
+                          '<color name="defaultIconTint">#FF000000</color>', s)
+          # also catch a malformed line with no closing '>'
+          s2 = re.sub(r'<color name="defaultIconTint"[^\n]*</color>',
+                      '<color name="defaultIconTint">#FF000000</color>', s2)
+          p.write_text(s2, encoding='utf-8')
+          xml.dom.minidom.parseString(s2)
+          print('fixed and valid, changed=', n)
+          print([l for l in s2.splitlines() if 'defaultIconTint' in l])
+          EOF
+      - name: Validate all values xml
+        run: |
+          python3 - <<'EOF'
+          import xml.dom.minidom
+          from pathlib import Path
+          bad = []
+          for f in Path('PipePipeClient/app/src/main/res').rglob('*.xml'):
+              try:
+                  xml.dom.minidom.parseString(f.read_text(encoding='utf-8'))
+              except Exception as e:
+                  bad.append((str(f), str(e)[:120]))
+          print('XML errors:', len(bad))
+          for b in bad[:20]:
+              print(b)
+          EOF
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Repair colors.xml defaultIconTint [skip ci]" || echo "nothing to commit"
+          git push || true
