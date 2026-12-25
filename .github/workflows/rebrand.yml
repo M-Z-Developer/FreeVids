@@ -1,0 +1,62 @@
+name: Rebrand strings to FreeVids
+
+on:
+  push:
+    paths:
+      - '.github/workflows/rebrand.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebrand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Replace PipePipe and NewPipe with FreeVids in app texts
+        run: |
+          set -e
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          res = Path('PipePipeClient/app/src/main/res')
+          changed = 0
+          files = sorted(set(res.glob('values*/strings.xml')) | set(res.glob('values*/donottranslate.xml')) | set(res.glob('values*/arrays.xml')))
+          for p in files:
+              s = p.read_text(encoding='utf-8')
+              s2 = s.replace('PipePipe', 'FreeVids').replace('NewPipe', 'FreeVids')
+              if s2 != s:
+                  p.write_text(s2, encoding='utf-8')
+                  changed += 1
+          print('xml files changed:', changed)
+
+          g = Path('PipePipeClient/app/build.gradle')
+          s = g.read_text(encoding='utf-8')
+          s2 = s.replace('"PipePipe', '"FreeVids')
+          if s2 != s:
+              g.write_text(s2, encoding='utf-8')
+              print('build.gradle updated')
+
+          # hard-coded user-facing literals in code
+          code_changed = 0
+          for p in list(Path('PipePipeClient/app/src/main').rglob('*.kt')) + list(Path('PipePipeClient/app/src/main').rglob('*.java')):
+              s = p.read_text(encoding='utf-8', errors='ignore')
+              s2 = re.sub(r'(["\'])PipePipe', r'\1FreeVids', s)
+              s2 = re.sub(r'(["\'])NewPipe', r'\1FreeVids', s2)
+              if s2 != s:
+                  p.write_text(s2, encoding='utf-8')
+                  code_changed += 1
+          print('code files changed:', code_changed)
+          PY
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Rebrand app name and texts from PipePipe/NewPipe to FreeVids [skip ci]" || echo "nothing to commit"
+          git push || true
