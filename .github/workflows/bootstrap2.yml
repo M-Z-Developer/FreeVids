@@ -1,0 +1,29 @@
+name: Starter data apply
+
+on:
+  push:
+    paths:
+      - '.github/workflows/bootstrap2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Apply starter data assets and bootstrap code
+        run: python3 .github/scripts/bootstrap.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Bundle starter settings/data and default PeerTube instance meyon.com.ye [skip ci]" || echo "nothing to commit"
+          git push || true
