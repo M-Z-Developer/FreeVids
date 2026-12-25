@@ -20,7 +20,7 @@ android {
     compileSdk 37
 
     defaultConfig {
-        applicationId "InfinityLoop1309.NewPipeEnhanced"
+        applicationId "Free.Vids"
         minSdk 24
         //noinspection OldTargetApi,ExpiredTargetSdkVersion
         targetSdk 36
@@ -76,6 +76,9 @@ android {
         release {
             if (signingConfigs.findByName("release")) {
                 signingConfig signingConfigs.release
+            } else {
+                // FreeVids: no keystore in CI, sign the release APK with the debug key so it installs
+                signingConfig signingConfigs.debug
             }
             if (System.properties.containsKey('packageSuffix')) {
                 applicationIdSuffix System.getProperty('packageSuffix')
