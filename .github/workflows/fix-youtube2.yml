@@ -1,0 +1,42 @@
+name: Fix YouTube patch leftover
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-youtube2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch App.java
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          p = Path('PipePipeClient/app/src/main/java/org/schabi/newpipe/App.java')
+          s = p.read_text(encoding='utf-8')
+          old = '''        if (!reconciledClient.equals(selectedClient)) {
+            prefs.edit().putString(playerClientKey, reconciledClient).apply();
+        }'''
+          new = '''        if (!reconciledClient.equals(prefs.getString(playerClientKey, null))) {
+            prefs.edit().putString(playerClientKey, reconciledClient).apply();
+        }'''
+          if old in s:
+              s = s.replace(old, new, 1)
+              p.write_text(s, encoding='utf-8')
+          assert 'selectedClient' not in s, 'selectedClient still referenced'
+          print('App.java fixed')
+          EOF
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Fix App.java leftover after YouTube client patch [skip ci]" || echo "nothing to commit"
+          git push || true
