@@ -1,0 +1,35 @@
+name: Fix selectedClient line
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-app-line.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch
+        run: |
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          p = Path('PipePipeClient/app/src/main/java/org/schabi/newpipe/App.java')
+          s = p.read_text(encoding='utf-8')
+          s2 = s.replace('reconciledClient.equals(selectedClient)', 'reconciledClient.equals(prefs.getString(playerClientKey, null))')
+          print('changed:', s2 != s, 'remaining:', 'selectedClient' in s2)
+          p.write_text(s2, encoding='utf-8')
+          assert 'selectedClient' not in s2
+          PYEOF
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Fix selectedClient reference in App.java [skip ci]" || echo "nothing to commit"
+          git push || true
