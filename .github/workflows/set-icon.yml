@@ -1,0 +1,84 @@
+name: Set FreeVids app icon
+
+on:
+  push:
+    paths:
+      - '.github/workflows/set-icon.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  icon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      - name: Draw new icons and commit
+        run: |
+          set -e
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+
+          BLUE = (67, 113, 173, 255)
+          WHITE = (255, 255, 255, 255)
+          res = Path('PipePipeClient/app/src/main/res')
+
+          def icon(size):
+              ss = 4
+              S = size * ss
+              img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+              d = ImageDraw.Draw(img)
+              d.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill=BLUE)
+              cx, cy = S * 0.52, S * 0.50
+              w, h = S * 0.46, S * 0.56
+              pts = [(cx - w / 2, cy - h / 2), (cx - w / 2, cy + h / 2), (cx + w / 2, cy)]
+              d.polygon(pts, outline=WHITE, width=int(S * 0.075))
+              return img.resize((size, size), Image.LANCZOS)
+
+          def foreground(size):
+              ss = 4
+              S = size * ss
+              img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+              d = ImageDraw.Draw(img)
+              cx, cy = S * 0.5, S * 0.5
+              w, h = S * 0.46, S * 0.56
+              pts = [(cx - w / 2, cy - h / 2), (cx - w / 2, cy + h / 2), (cx + w / 2, cy)]
+              d.polygon(pts, outline=WHITE, width=int(S * 0.075))
+              return img.resize((size, size), Image.LANCZOS)
+
+          for dens, s in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
+              icon(s).save(res / f'mipmap-{dens}' / 'ic_launcher.png', optimize=True)
+          for dens, s in [('mdpi', 108), ('hdpi', 162), ('xhdpi', 216), ('xxhdpi', 324), ('xxxhdpi', 432)]:
+              foreground(s).save(res / f'mipmap-{dens}' / 'ic_launcher_foreground.png', optimize=True)
+
+          mono = '''<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:strokeColor="#FFFFFFFF" android:strokeWidth="7"
+                  android:strokeLineJoin="round" android:fillColor="#00000000"
+                  android:pathData="M34,25 L34,83 L79,54 Z"/>
+          </vector>
+          '''
+          (res / 'drawable' / 'ic_launcher_monochrome.xml').write_text(mono)
+
+          c = res / 'values' / 'colors.xml'
+          s = c.read_text()
+          s = s.replace('name="ic_launcher_background">#1E3A5F<', 'name="ic_launcher_background">#4371AD<')
+          c.write_text(s)
+          PY
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "New FreeVids app icon: blue rounded square with white outlined play triangle [skip ci]"
+          git push
