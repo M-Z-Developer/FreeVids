@@ -83,6 +83,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
     @Nullable
     private JsonObject configuredStreamingData;
     private String mwebHlsManifestUrl = EMPTY_STRING;
+    private boolean mwebFallbackUsed;
     @Nullable
     private ExtractionException primaryPlayerError;
     @Nullable
@@ -835,7 +836,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
             // SABR carries the post-live DVR window directly, so an ended livestream no longer
             // needs its finite HLS manifest (which can contain thousands of segments) or the
             // OTF DASH fallback. Active livestreams keep their existing path.
-            final boolean useSabr = "mweb".equals(selectedClient)
+            final boolean useSabr = ("mweb".equals(selectedClient) || mwebFallbackUsed)
                     && streamType != StreamType.LIVE_STREAM
                     && hasSabrStreamingUrl();
             if (useSabr) {
@@ -859,6 +860,21 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 }
             } catch (final Exception ignored) {
                 // Reel errors do not affect the result; only extracted streams do.
+            }
+        }
+        // FreeVids: direct streams (VisionOS) may be refused at the CDN after a few seconds or
+        // be missing entirely; retry with MWEB/SABR for this video.
+        if ((extractionError != null || hasNoExtractedStreams()) && !mwebFallbackUsed) {
+            if (tryMwebFallback(videoId)) {
+                extractionError = null;
+                cachedAudioStreams = new ArrayList<>();
+                cachedVideoStreams = new ArrayList<>();
+                cachedVideoOnlyStreams = new ArrayList<>();
+                try {
+                    buildSabrStreams(videoId);
+                } catch (final Exception e) {
+                    extractionError = e;
+                }
             }
         }
         if (hasNoExtractedStreams()) {
@@ -2274,6 +2290,17 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         if (playerResponse == null) {
             throw new ExtractionException("YouTube player response is missing");
         }
+        // FreeVids: if the primary client (VisionOS) is refused for this video or returned no
+        // streaming data, retry this one video with MWEB/SABR automatically.
+        if (primaryPlayerError != null
+                || (configuredStreamingData == null && mwebStreamingData == null)) {
+            final ExtractionException primary = primaryPlayerError;
+            if (tryMwebFallback(videoId)) {
+                primaryPlayerError = null;
+            } else if (primary != null) {
+                throw primary;
+            }
+        }
         if (primaryPlayerError == null) {
             checkPlayabilityStatus(playerResponse.getObject("playabilityStatus"), videoId);
         }
@@ -2463,6 +2490,23 @@ public class YoutubeStreamExtractor extends StreamExtractor {
 
         throw new ExtractionException("Unrecognized YouTube playability status: " + status
                 + ", reason: " + reason);
+    }
+
+    private boolean tryMwebFallback(@Nonnull final String videoId) {
+        try {
+            final CancellableCall call = fetchMwebJsonPlayer(
+                    NewPipe.getPreferredContentCountry(),
+                    NewPipe.getPreferredLocalization(), videoId);
+            awaitRequiredCalls(new CancellableCall[]{call},
+                    ServiceList.YouTube.getLoadingTimeout());
+            if (mwebStreamingData != null) {
+                mwebFallbackUsed = true;
+                return true;
+            }
+        } catch (final Exception ignored) {
+            // Fallback failed; the original error is reported by the caller
+        }
+        return false;
     }
 
     private CancellableCall fetchMwebJsonPlayer(@Nonnull final ContentCountry contentCountry,

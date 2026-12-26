@@ -143,7 +143,15 @@ class PlayerErrorHandler(private val player: Player) {
                     }
                 }
             }
-            status != null -> recoverWithGracePeriod(failure, status)
+            status != null -> {
+                if (status == 403 && item != null
+                    && item.serviceId == ServiceList.YouTube.serviceId
+                ) {
+                    // The direct VisionOS URL was rejected; use MWEB/SABR on the auto retry.
+                    org.schabi.newpipe.extractor.NewPipe.setYoutubePlayerClient("mweb")
+                }
+                recoverWithGracePeriod(failure, status)
+            }
             type == Type.SURFACE_RELEASED -> {
                 val now = System.currentTimeMillis()
                 if (now - lastSurfaceErrorRecoveryMs > SURFACE_ERROR_RECOVERY_COOLDOWN_MS) {
