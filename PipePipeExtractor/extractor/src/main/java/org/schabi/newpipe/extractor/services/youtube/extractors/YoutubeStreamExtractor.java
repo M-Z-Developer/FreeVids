@@ -871,7 +871,16 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 cachedVideoStreams = new ArrayList<>();
                 cachedVideoOnlyStreams = new ArrayList<>();
                 try {
-                    buildSabrStreams(videoId);
+                    if (mwebFallbackUsed
+                            || "mweb".equals(NewPipe.getYoutubePlayerClient())) {
+                        buildSabrStreams(videoId);
+                    } else {
+                        // TV Samsung fallback returns direct formats
+                        extractDirectFormats(videoId);
+                    }
+                    if (hasNoExtractedStreams() && hasSabrStreamingUrl()) {
+                        buildSabrStreams(videoId);
+                    }
                 } catch (final Exception e) {
                     extractionError = e;
                 }
