@@ -107,9 +107,12 @@ class PlayerProgressController(private val player: Player) : SeekBar.OnSeekBarCh
             return
         }
 
+        // Pass the known stream duration (from StreamInfo) to the UI controls, not
+        // exoPlayer.duration: fragmented MP4 streams (e.g. PeerTube object storage) report
+        // TIME_UNSET/0 there, which hid the total time and disabled the seek bar.
         onUpdateProgress(
             currentProgress,
-            exoPlayer.duration.toInt(),
+            duration,
             exoPlayer.bufferedPercentage
         )
         if (player.isPrepared) {
