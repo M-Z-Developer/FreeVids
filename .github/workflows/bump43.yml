@@ -1,0 +1,36 @@
+name: Bump FreeVids 5.7.4
+
+on:
+  push:
+    paths:
+      - '.github/workflows/bump43.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump version
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          g = Path('PipePipeClient/app/build.gradle')
+          s = g.read_text()
+          s = re.sub(r'baseVersionCode\s*=?\s*\d+', 'baseVersionCode = 1118', s, count=1)
+          s = re.sub(r'appVersionName\s*=?\s*"[^"]+"', 'appVersionName = "5.7.4"', s, count=1)
+          g.write_text(s)
+          print('bumped')
+          PY
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Default downloads folder Download, bump to 5.7.4" || echo "nothing to commit"
+          git push || true
