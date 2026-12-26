@@ -92,9 +92,10 @@ class PlayerDataSource(
     ): DataSource.Factory = CacheFactory(context, transferListener, upstream, cacheKeyFactory)
 
     private fun source(headers: Map<String, String>, cache: Boolean): DataSource.Factory =
-        // FreeVids: never wrap streaming in the on-disk ExoPlayer cache. Reusing a partial cached
-        // chunk made videos freeze at the cached position until app data was cleared.
-        httpFactory(headers).let { cacheless(it) }
+        // YouTube uses its own cacheless factories and live streams pass cache=false; for regular
+        // streams we honour the disk cache so already-downloaded bytes make resuming a partially
+        // watched PeerTube fragmented MP4 instant instead of re-reading from the start.
+        if (cache) cached(httpFactory(headers)) else cacheless(httpFactory(headers))
 
     /** Wraps a custom playback source in the same disk cache used by other media sources. */
     fun getCacheDataSourceFactory(
