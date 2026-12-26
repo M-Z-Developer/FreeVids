@@ -1,0 +1,26 @@
+name: Apply player duration patch
+
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-player-duration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run patch
+        run: python3 .github/scripts/patch_player_duration.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Player: use known stream duration for seekbar and total time" || echo "nothing to commit"
+          git push || true
