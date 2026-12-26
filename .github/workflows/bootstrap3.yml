@@ -1,0 +1,41 @@
+name: Apply 5.7.3 starter data
+
+on:
+  push:
+    paths:
+      - '.github/workflows/bootstrap3.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clean old assets and bump version
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          d = Path('PipePipeClient/app/src/main/assets/freevids_bootstrap')
+          for old in ['newpipe.db', 'newpipe.settings']:
+              p = d / old
+              if p.exists():
+                  p.unlink()
+          g = Path('PipePipeClient/app/build.gradle')
+          s = g.read_text()
+          s = re.sub(r'baseVersionCode\s*=?\s*\d+', 'baseVersionCode = 1117', s, count=1)
+          s = re.sub(r'appVersionName\s*=?\s*"[^"]+"', 'appVersionName = "5.7.3"', s, count=1)
+          g.write_text(s)
+          print('cleaned and bumped')
+          PY
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Bundle owner starter data and bump to 5.7.3" || echo "nothing to commit"
+          git push || true
