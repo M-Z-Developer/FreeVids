@@ -1,0 +1,45 @@
+name: Apply player cache patch
+
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-player-cache.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch source cache flag
+        run: |
+          python3 - <<'EOF'
+from pathlib import Path
+p = Path('PipePipeClient/app/src/main/java/org/schabi/newpipe/player/helper/PlayerDataSource.kt')
+s = p.read_text(encoding='utf-8')
+old = '''    private fun source(headers: Map<String, String>, cache: Boolean): DataSource.Factory =
+        // FreeVids: never wrap streaming in the on-disk ExoPlayer cache. Reusing a partial cached
+        // chunk made videos freeze at the cached position until app data was cleared.
+        httpFactory(headers).let { cacheless(it) }'''
+new = '''    private fun source(headers: Map<String, String>, cache: Boolean): DataSource.Factory =
+        // Keep YouTube (its own cacheless factories) and live streams out of the on-disk cache,
+        // but honour the cache flag for regular streams: cached already-downloaded bytes make
+        // resuming a partially watched PeerTube fragmented MP4 instant instead of re-reading
+        // from the start over the network.
+        if (cache) cached(httpFactory(headers)) else cacheless(httpFactory(headers))'''
+assert old in s, 'source block missing'
+s = s.replace(old, new, 1)
+p.write_text(s, encoding='utf-8')
+print('cache patch OK')
+EOF
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Player: honour disk cache flag for resumable stream reads" || echo "nothing to commit"
+          git push || true
