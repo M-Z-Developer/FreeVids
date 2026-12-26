@@ -144,13 +144,15 @@ class PlayerErrorHandler(private val player: Player) {
                 }
             }
             status != null -> {
-                if (status == 403 && item != null
-                    && item.serviceId == ServiceList.YouTube.serviceId
-                ) {
-                    // The direct VisionOS URL was rejected; use MWEB/SABR on the auto retry.
-                    org.schabi.newpipe.extractor.NewPipe.setYoutubePlayerClient("mweb")
-                }
+                // A rejected media URL (for example a VisionOS googlevideo link that starts
+                // answering 403 mid-playback) is retried with a freshly extracted source and
+                // playback resumes by itself, without waiting for the user to press play.
                 recoverWithGracePeriod(failure, status)
+                if (!player.exoPlayerIsNull()
+                    && player.playQueue?.item?.uuid == recovery?.itemId
+                ) {
+                    player.simpleExoPlayer.playWhenReady = true
+                }
             }
             type == Type.SURFACE_RELEASED -> {
                 val now = System.currentTimeMillis()
