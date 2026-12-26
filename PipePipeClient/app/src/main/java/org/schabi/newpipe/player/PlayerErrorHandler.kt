@@ -47,11 +47,7 @@ class PlayerErrorHandler(private val player: Player) {
     private val recoveryHandler = Handler(Looper.getMainLooper())
     private var recovery: Recovery? = null
 
-    private class Recovery(val itemId: String, val httpStatus: Int?) {
-        fun repeatedRejection(status: Int, youtube: Boolean): Type? {
-            return if (youtube && httpStatus == 403 && status == 403) Type.ANTI_BOT else null
-        }
-    }
+    private class Recovery(val itemId: String, val httpStatus: Int?, var attempts: Int = 1)
 
     fun onItemSynchronized(itemId: String) {
         val pending = recovery ?: return
@@ -70,13 +66,23 @@ class PlayerErrorHandler(private val player: Player) {
             ErrorUtil.createNotification(player.context, buildErrorInfo(error))
             return
         }
-        // Only one automatic recovery is allowed until playback becomes ready again.
+        // Automatic recovery: up to 3 attempts when the server answers (e.g. a rejected
+        // media URL) and up to 5 when the network itself is unstable.
+        val maxAttempts = maxAttemptsFor(httpStatus)
         if (recovery?.itemId == item.uuid) {
-            pauseAndReport(error)
-            return
+            val previous = recovery!!
+            if (previous.attempts >= maxAttempts) {
+                pauseAndReport(error)
+                return
+            }
+            previous.attempts += 1
+            chooseClientForAttempt(previous.attempts, httpStatus)
+            clearRecoveryReport()
+            recovery = Recovery(item.uuid, httpStatus, previous.attempts)
+        } else {
+            clearRecoveryReport()
+            recovery = Recovery(item.uuid, httpStatus, 1)
         }
-        clearRecoveryReport()
-        recovery = Recovery(item.uuid, httpStatus)
         val report = buildErrorInfo(error)
         recoveryHandler.postDelayed({
             if (player.playQueue?.item?.uuid == item.uuid) {
@@ -113,9 +119,7 @@ class PlayerErrorHandler(private val player: Player) {
         val item = player.playQueue?.item
         val status = causes.filterIsInstance<InvalidResponseCodeException>().firstOrNull()
             ?.responseCode?.takeIf { it == 403 || it == 429 }
-        val rejection = if (status != null && item != null && recovery?.itemId == item.uuid) {
-            recovery?.repeatedRejection(status, item.serviceId == ServiceList.YouTube.serviceId)
-        } else null
+        val rejection: Type? = null
         val sabrLogicFailure = causes.any { it is SabrLogicException }
         val issue = when (error.errorCode) {
             ERROR_CODE_DECODING_FAILED, ERROR_CODE_FAILED_RUNTIME_CHECK -> codecIssue(error)
@@ -185,6 +189,21 @@ class PlayerErrorHandler(private val player: Player) {
             }
         }
         player.listeners.onPlayerError(failure, liveWindow)
+    }
+
+    private fun maxAttemptsFor(httpStatus: Int?): Int =
+        if (httpStatus == null) 5 else 3
+
+    private fun chooseClientForAttempt(attempt: Int, httpStatus: Int?) {
+        if (httpStatus != 403 && httpStatus != 429) {
+            return
+        }
+        val client = when {
+            attempt <= 1 -> "visionos"
+            attempt == 2 -> "tv_samsung"
+            else -> "mweb"
+        }
+        org.schabi.newpipe.extractor.NewPipe.setYoutubePlayerClient(client)
     }
 
     private fun pauseAndReport(error: PlayerError) {
