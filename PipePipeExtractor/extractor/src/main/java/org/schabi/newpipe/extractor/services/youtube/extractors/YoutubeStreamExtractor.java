@@ -865,7 +865,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         // FreeVids: direct streams (VisionOS) may be refused at the CDN after a few seconds or
         // be missing entirely; retry with MWEB/SABR for this video.
         if ((extractionError != null || hasNoExtractedStreams()) && !mwebFallbackUsed) {
-            if (tryMwebFallback(videoId)) {
+            if (tryFallbackClients(videoId)) {
                 extractionError = null;
                 cachedAudioStreams = new ArrayList<>();
                 cachedVideoStreams = new ArrayList<>();
@@ -2295,7 +2295,7 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         if (primaryPlayerError != null
                 || (configuredStreamingData == null && mwebStreamingData == null)) {
             final ExtractionException primary = primaryPlayerError;
-            if (tryMwebFallback(videoId)) {
+            if (tryFallbackClients(videoId)) {
                 primaryPlayerError = null;
             } else if (primary != null) {
                 throw primary;
@@ -2509,6 +2509,33 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         return false;
     }
 
+    private boolean tryFallbackClients(@Nonnull final String videoId) {
+        // Ordered per-video fallback: VisionOS (primary) -> TV Samsung -> MWEB/SABR.
+        if (tryConfiguredClientFallback("tv_samsung", videoId)) {
+            return true;
+        }
+        return tryMwebFallback(videoId);
+    }
+
+    private boolean tryConfiguredClientFallback(@Nonnull final String client,
+                                                @Nonnull final String videoId) {
+        try {
+            primaryPlayerError = null;
+            configuredStreamingData = null;
+            final CancellableCall call = fetchConfiguredJsonPlayer(
+                    NewPipe.getPreferredContentCountry(),
+                    NewPipe.getPreferredLocalization(), videoId, client);
+            awaitRequiredCalls(new CancellableCall[]{call},
+                    ServiceList.YouTube.getLoadingTimeout());
+            if (primaryPlayerError == null && configuredStreamingData != null) {
+                return true;
+            }
+        } catch (final Exception ignored) {
+            // Try the next fallback client
+        }
+        return false;
+    }
+
     private CancellableCall fetchMwebJsonPlayer(@Nonnull final ContentCountry contentCountry,
                                                   @Nonnull final Localization localization,
                                                   @Nonnull final String videoId)
@@ -2682,8 +2709,13 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                     playerResponsePoToken = null;
                     playerResponse = configuredResponse;
                     updateAvailableAt(configuredResponse);
-                    checkPlayabilityStatus(
-                            configuredResponse.getObject("playabilityStatus"), videoId);
+                    try {
+                        checkPlayabilityStatus(
+                                configuredResponse.getObject("playabilityStatus"), videoId);
+                    } catch (final ExtractionException e) {
+                        primaryPlayerError = e;
+                        return;
+                    }
                     if (isPlayerResponseNotValid(configuredResponse, videoId)) {
                         throw new ExtractionException(selectedClient
                                 + " player response is not valid");
