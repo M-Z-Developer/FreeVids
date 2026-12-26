@@ -1,0 +1,35 @@
+name: Set FreeVids version name 5.7.1
+
+on:
+  push:
+    paths:
+      - '.github/workflows/bump51.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set version name
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          g = Path('PipePipeClient/app/build.gradle')
+          s = g.read_text()
+          s = re.sub(r'appVersionName\s*=?\s*"[^"]+"', 'appVersionName = "5.7.1"', s, count=1)
+          g.write_text(s)
+          print('version name set')
+          PY
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Release version name 5.7.1 [skip ci]" || echo "nothing to commit"
+          git push || true
