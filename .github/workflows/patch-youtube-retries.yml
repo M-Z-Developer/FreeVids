@@ -1,0 +1,26 @@
+name: Apply YouTube retry attempts
+
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-youtube-retries.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run patch
+        run: python3 .github/scripts/patch_youtube_retries.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "YouTube: 3-5 automatic retries with client rotation" || echo "nothing to commit"
+          git push || true
