@@ -318,4 +318,16 @@
     <string name="player_live_window_failure">تعذّر اللحاق بالبث المباشر.</string>
     <string name="settings_category_errors_title">الأخطاء</string>
     <string name="report_all_panel_errors">السماح بالإبلاغ عن كل أخطاء لوحة الأخطاء</string>
+    <string name="videos_string">فيديوهات</string>
+    <string name="video">فيديو</string>
+    <string name="channel_tab_livestreams">البث المباشر</string>
+    <string name="channel_tab_shorts">المقاطع القصيرة</string>
+    <string name="channel_tab_playlists">قوائم التشغيل</string>
+    <string name="channel_tab_channels">القنوات</string>
+    <string name="channel_tab_albums">الألبومات</string>
+    <string name="channel_tab_info">المعلومات</string>
+    <string name="channel_tab_podcasts">البودكاست</string>
+    <string name="show_channel_tabs">تبويبات القناة</string>
+    <string name="show_channel_tabs_summary">التبويبات المعروضة في صفحات القنوات</string>
+    <string name="filter_shorts_title">فلترة المقاطع القصيرة</string>
 </resources>
