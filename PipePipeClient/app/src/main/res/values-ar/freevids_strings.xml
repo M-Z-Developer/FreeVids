@@ -93,7 +93,7 @@
     <string name="delete_filter_confirm">إزالة "%s" من قائمة الفلاتر؟</string>
     <string name="dearrow_home_page_title">عرض الموقع</string>
     <string name="dearrow_home_page_summary">عرض موقع DeArrow الرسمي.</string>
-    <string name="dearrow_enable_title">تفعيل DeArrow</string>
+    <string name="dearrow_enable_title">تفعيل DeArrow (أداة لاستبدال العناوين والصور المصغرة)</string>
     <string name="dearrow_enable_summary">استبدال العناوين والصور المصغرة الإعلانية بأخرى من مساهمات المجتمع. ليوتيوب فقط.</string>
     <string name="dearrow_replace_titles_title">استبدال العناوين</string>
     <string name="dearrow_replace_titles_summary">عرض عنوان المجتمع بدلًا من عنوان الرافع.</string>
@@ -330,4 +330,18 @@
     <string name="show_channel_tabs">تبويبات القناة</string>
     <string name="show_channel_tabs_summary">التبويبات المعروضة في صفحات القنوات</string>
     <string name="filter_shorts_title">فلترة المقاطع القصيرة</string>
+    <string name="sponsor_block">SponsorBlock (أداة لحظر الإعلانات والدعايات)</string>
+    <string name="sponsor_block_enable_title">تفعيل SponsorBlock (أداة لحظر الإعلانات والدعايات)</string>
+    <string name="sponsor_block_enable_summary">تخطي الإعلانات والدعايات تلقائيًا في الفيديوهات. تعمل مع YouTube وBiliBili.</string>
+    <string name="sponsor_block_home_page_summary">عرض موقع SponsorBlock الرسمي.</string>
+    <string name="sponsor_block_privacy_summary">عرض سياسة الخصوصية الخاصة بـSponsorBlock.</string>
+    <string name="sponsor_block_privacy_policy_text">سياسة خصوصية SponsorBlock</string>
+    <string name="settings_category_sponsor_block_categories_title">فئات SponsorBlock (أداة لحظر الإعلانات والدعايات)</string>
+    <string name="settings_category_sponsor_block_categories_summary">اختر أنواع مقاطع الفيديو التي تُتخطى، مع ألوانها على شريط التقدم.</string>
+    <string name="sponsor_block_skip_mode_enabled">تلقائي</string>
+    <string name="sponsor_block_skip_mode_manual">يدوي</string>
+    <string name="sponsor_block_skip_mode_highlight">تمييز فقط</string>
+    <string name="sponsor_block_manual_unskip_button">إلغاء التخطي</string>
+    <string name="sponsor_block_manual_skip_button">تخطي</string>
+    <string name="sponsor_block_show_manual_skip_title">عرض أزرار التخطي اليدوي</string>
 </resources>
