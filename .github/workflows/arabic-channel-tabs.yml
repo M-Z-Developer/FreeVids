@@ -1,0 +1,26 @@
+name: Apply Arabic channel tabs
+
+on:
+  push:
+    paths:
+      - '.github/workflows/arabic-channel-tabs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run patch
+        run: python3 .github/scripts/arabic_channel_tabs.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Arabic: translate channel tabs (Videos, Shorts, Live, Playlists...)" || echo "nothing to commit"
+          git push || true
