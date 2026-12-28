@@ -75,24 +75,19 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim
           script: |
             set -e
-            APK=/tmp/freevids-test.apk
-            ls -l "$APK"
-            adb install -r "$APK"
+            ls -l /tmp/freevids-test.apk
+            adb install -r /tmp/freevids-test.apk
             adb shell monkey -p Free.Vids -c android.intent.category.LAUNCHER 1
             sleep 15
-            echo "PID after launch: $(adb shell pidof Free.Vids || true)"
+            adb shell pidof Free.Vids || true
             adb logcat -c
             adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=zjJ0pK3OpzQ" Free.Vids
             sleep 45
-            echo "== logcat errors =="
             adb logcat -d -t 3000 | grep -E "FATAL EXCEPTION|AndroidRuntime|ExtractionException|ExoPlaybackException|PlayerErrorHandler|YT_PERF" | tail -120 || true
             adb exec-out screencap -p > /tmp/freevids-video.png || true
-            echo "PID at end: $(adb shell pidof Free.Vids || true)"
+            adb shell pidof Free.Vids || true
             adb logcat -d > /tmp/freevids-logcat.txt || true
-            if ! adb shell pidof Free.Vids > /dev/null; then
-              echo "App process is not running after test"
-              exit 1
-            fi
+            adb shell pidof Free.Vids > /dev/null
 
       - name: Upload emulator evidence
         if: always()
