@@ -1,0 +1,26 @@
+name: Fix Arabic duplicates
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-arabic-dupes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run patch
+        run: python3 .github/scripts/fix_arabic_dupes.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Arabic: remove duplicate strings and update Shorts/SponsorBlock translations" || echo "nothing to commit"
+          git push || true
