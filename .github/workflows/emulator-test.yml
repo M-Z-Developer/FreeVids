@@ -84,8 +84,8 @@ jobs:
             adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=zjJ0pK3OpzQ" Free.Vids
             sleep 5
             adb shell input tap 607 1568
-            sleep 35
-            adb logcat -d -t 4000 | grep -E "FATAL EXCEPTION|AndroidRuntime|ExtractionException|ExoPlaybackException|PlayerErrorHandler|YT_PERF" | tail -120 || true
+            sleep 125
+            adb logcat -d -t 6000 | grep -E "FATAL EXCEPTION|AndroidRuntime|ExtractionException|ExoPlaybackException|PlayerErrorHandler|YT_PERF" | tail -150 || true
             adb exec-out screencap -p > /tmp/freevids-video.png || true
             adb shell pidof Free.Vids || true
             adb logcat -d > /tmp/freevids-logcat.txt || true
