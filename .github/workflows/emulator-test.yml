@@ -57,6 +57,13 @@ jobs:
           chmod +x ./gradlew
           ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
+      - name: Stage APK for emulator
+        run: |
+          set -e
+          find PipePipeClient/app/build/outputs/apk/release -name '*.apk' -printf '%p\n'
+          cp "$(find PipePipeClient/app/build/outputs/apk/release -name '*x86_64*.apk' | head -1)" /tmp/freevids-test.apk
+          ls -l /tmp/freevids-test.apk
+
       - name: Run emulator smoke test
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -68,10 +75,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim
           script: |
             set -e
-            ROOT="${GITHUB_WORKSPACE:-/home/runner/work/FreeVids/FreeVids}"
-            find "$ROOT/PipePipeClient/app/build/outputs/apk/release" -name '*.apk' -printf '%p\n' || true
-            APK=$(find "$ROOT/PipePipeClient/app/build/outputs/apk/release" -name '*x86_64*.apk' | head -1)
-            echo "Installing $APK"
+            APK=/tmp/freevids-test.apk
+            ls -l "$APK"
             adb install -r "$APK"
             adb shell monkey -p Free.Vids -c android.intent.category.LAUNCHER 1
             sleep 15
