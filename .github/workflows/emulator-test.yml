@@ -68,7 +68,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim
           script: |
             set -e
-            APK=$(find PipePipeClient/app/build/outputs/apk/release -name '*x86_64*.apk' | head -1)
+            ROOT="${GITHUB_WORKSPACE:-/home/runner/work/FreeVids/FreeVids}"
+            find "$ROOT/PipePipeClient/app/build/outputs/apk/release" -name '*.apk' -printf '%p\n' || true
+            APK=$(find "$ROOT/PipePipeClient/app/build/outputs/apk/release" -name '*x86_64*.apk' | head -1)
             echo "Installing $APK"
             adb install -r "$APK"
             adb shell monkey -p Free.Vids -c android.intent.category.LAUNCHER 1
