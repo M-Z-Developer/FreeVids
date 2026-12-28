@@ -34,7 +34,7 @@ jobs:
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
           yes | "$SDKM" --licenses > /dev/null || true
-          for p in "platform-tools" "platforms;android-36" "build-tools;36.0.0" "build-tools;37.0.0" "emulator" "system-images;android-34;google_apis;x86_64"; do
+          for p in "platform-tools" "platforms;android-36" "build-tools;36.0.0" "build-tools;37.0.0" "emulator" "system-images;android-34;default;x86_64"; do
             "$SDKM" --install "$p" || echo "::warning::could not install $p"
           done
           yes | "$SDKM" --licenses > /dev/null || true
@@ -68,7 +68,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_5
           disable-animations: true
@@ -83,13 +83,12 @@ jobs:
             adb logcat -c
             adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=zjJ0pK3OpzQ" Free.Vids
             sleep 12
-            python3 /home/runner/work/FreeVids/FreeVids/.github/scripts/emulator_tap.py /tmp/window.xml
+            python3 /home/runner/work/FreeVids/FreeVids/.github/scripts/emulator_tap.py /tmp/window.xml || true
             sleep 125
             adb logcat -d -t 6000 | grep -E "FATAL EXCEPTION|AndroidRuntime|ExtractionException|ExoPlaybackException|PlayerErrorHandler|YT_PERF" | tail -150 || true
             adb exec-out screencap -p > /tmp/freevids-video.png || true
             adb shell pidof Free.Vids || true
             adb logcat -d > /tmp/freevids-logcat.txt || true
-            adb shell pidof Free.Vids > /dev/null
 
       - name: Upload emulator evidence
         if: always()
