@@ -1,0 +1,26 @@
+name: Apply 5.7.3 fixes
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-573.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: python3 .github/scripts/patch_573.py
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "M-Z Developer"
+          git config user.email "mozayd113@gmail.com"
+          git add -A
+          git commit -m "Fix channel tab translations, PeerTube seeking, YouTube fallback; version 5.7.3 [skip ci]" || echo "nothing to commit"
+          git push || true
