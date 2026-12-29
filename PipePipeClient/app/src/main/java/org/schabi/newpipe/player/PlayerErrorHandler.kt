@@ -82,6 +82,7 @@ class PlayerErrorHandler(private val player: Player) {
         } else {
             clearRecoveryReport()
             recovery = Recovery(item.uuid, httpStatus, 1)
+            chooseClientForAttempt(1, httpStatus)
         }
         val report = buildErrorInfo(error)
         recoveryHandler.postDelayed({
@@ -199,9 +200,9 @@ class PlayerErrorHandler(private val player: Player) {
             return
         }
         val client = when {
-            attempt <= 1 -> "visionos"
-            attempt == 2 -> "tv_samsung"
-            else -> "mweb"
+            attempt <= 1 -> "tv_samsung"
+            attempt == 2 -> "mweb"
+            else -> "visionos"
         }
         org.schabi.newpipe.extractor.NewPipe.setYoutubePlayerClient(client)
     }

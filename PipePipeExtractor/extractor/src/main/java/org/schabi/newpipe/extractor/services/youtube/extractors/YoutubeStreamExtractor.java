@@ -886,6 +886,21 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 }
             }
         }
+        // FreeVids: last resort: Android client muxed formats (often bypasses blocks that
+        // affect VisionOS/TV/MWEB for individual videos).
+        if ((extractionError != null || hasNoExtractedStreams())
+                && androidReelFormats != null && !androidReelFormats.isEmpty()) {
+            try {
+                cachedAudioStreams = new ArrayList<>();
+                cachedVideoStreams = new ArrayList<>();
+                cachedVideoOnlyStreams = new ArrayList<>();
+                extractAndroidReelMuxedFormats(videoId);
+                if (!hasNoExtractedStreams()) {
+                    extractionError = null;
+                }
+            } catch (final Exception ignored) {
+            }
+        }
         if (hasNoExtractedStreams()) {
             if (extractionError == null) {
                 throw new ParsingException("Could not get streams");

@@ -308,7 +308,7 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
         tabAdapter.clearAllItems();
 
         if (currentInfo != null) {
-            tabAdapter.addFragment(ChannelVideosFragment.getInstance(currentInfo), "Videos");
+            tabAdapter.addFragment(ChannelVideosFragment.getInstance(currentInfo), getString(R.string.videos_string));
 
             final Context context = getContext();
             final SharedPreferences preferences = PreferenceManager
@@ -327,7 +327,7 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
             if (description != null && !description.isEmpty()
                     && ChannelTabHelper.showChannelTab(
                     context, preferences, R.string.show_channel_tabs_info)) {
-                tabAdapter.addFragment(ChannelInfoFragment.getInstance(currentInfo), "Info");
+                tabAdapter.addFragment(ChannelInfoFragment.getInstance(currentInfo), getString(R.string.channel_tab_info));
             }
         }
 

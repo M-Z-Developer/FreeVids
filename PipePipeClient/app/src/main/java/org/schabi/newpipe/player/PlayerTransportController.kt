@@ -155,11 +155,21 @@ class PlayerTransportController(private val player: Player) {
             return
         }
         // prevent invalid positions when fast-forwarding/-rewinding
+        // fragmented MP4 streams (PeerTube/S3) report TIME_UNSET/0 from ExoPlayer, so use
+        // the known StreamInfo duration as the clamp when ExoPlayer's duration is unknown
+        val exoDuration = player.simpleExoPlayer.duration
+        val itemDurationMillis = (player.currentItem?.duration ?: 0L) * 1000L
+        val maxDurationMillis = when {
+            exoDuration > 0 && itemDurationMillis > 0 -> minOf(exoDuration, itemDurationMillis)
+            exoDuration > 0 -> exoDuration
+            itemDurationMillis > 0 -> itemDurationMillis
+            else -> Long.MAX_VALUE
+        }
         var normalizedPositionMillis = positionMillis
         if (normalizedPositionMillis < 0) {
             normalizedPositionMillis = 0
-        } else if (normalizedPositionMillis > player.simpleExoPlayer.duration) {
-            normalizedPositionMillis = player.simpleExoPlayer.duration
+        } else if (normalizedPositionMillis > maxDurationMillis && maxDurationMillis != Long.MAX_VALUE) {
+            normalizedPositionMillis = maxDurationMillis
         }
 
         player.simpleExoPlayer.seekTo(normalizedPositionMillis)
