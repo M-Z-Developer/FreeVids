@@ -27,8 +27,7 @@ jobs:
       - name: Install QEMU and tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf unzip curl python3-pip
-          pip3 install vncdotool
+          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf unzip curl python3-pil
           ls -l /dev/kvm || true
 
       - name: Download SteamOS image
@@ -47,6 +46,30 @@ jobs:
       - name: Boot SteamOS in QEMU and capture screens
         run: |
           set -e
+          cat > /tmp/shot.py <<'PY'
+          import json, socket, sys
+          from PIL import Image
+          out = sys.argv[1]
+          s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          s.connect('/tmp/qmp.sock')
+          f = s.makefile('rwb', buffering=0)
+          f.readline()
+          def cmd(obj):
+              f.write((json.dumps(obj) + '\n').encode())
+              while True:
+                  line = f.readline()
+                  if not line:
+                      raise RuntimeError('qmp closed')
+                  r = json.loads(line.decode())
+                  if 'return' in r or 'error' in r:
+                      return r
+          cmd({'execute': 'qmp_capabilities'})
+          ppm = out + '.ppm'
+          r = cmd({'execute': 'screendump', 'arguments': {'filename': ppm}})
+          if 'error' in r:
+              raise RuntimeError(r)
+          Image.open(ppm).save(out)
+          PY
           CODE=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd 2>/dev/null | head -1)
           VARS=$(ls /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd 2>/dev/null | head -1)
           echo "CODE=$CODE VARS=$VARS"
@@ -56,6 +79,7 @@ jobs:
             -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
             -drive file="$STEAOS_IMG",format=raw,if=virtio \
             -device virtio-vga -display none -vnc 127.0.0.1:1 \
+            -qmp unix:/tmp/qmp.sock,server=on,wait=off \
             -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
             -D /tmp/qemu.log > /tmp/qemu-out.log 2>&1 &
           QPID=$!
@@ -65,13 +89,13 @@ jobs:
             echo "QEMU exited early"; cat /tmp/qemu-out.log; tail -100 /tmp/qemu.log || true; exit 1
           fi
           for i in $(seq 1 60); do
-            if (echo > /dev/tcp/127.0.0.1/5901) >/dev/null 2>&1; then echo "VNC ready"; break; fi
+            if [ -S /tmp/qmp.sock ]; then echo "QMP ready"; break; fi
             sleep 2
           done
           for t in 60 120 180 240 300 360; do
             sleep 60
             echo "capturing at ${t}s"
-            vncdotool -s 127.0.0.1::1 capture /tmp/steamos-${t}.png || echo "capture failed at ${t}"
+            python3 /tmp/shot.py /tmp/steamos-${t}.png || { echo "capture failed at ${t}"; cat /tmp/qemu-out.log | tail -20; }
           done
           kill $QPID || true
           ls -lh /tmp/steamos-*.png || true
