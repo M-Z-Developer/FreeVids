@@ -22,6 +22,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 qemu-utils ovmf unzip curl python3-pip
           pip3 install vncdotool
+          ls -l /dev/kvm || true
 
       - name: Download SteamOS image
         run: |
@@ -39,14 +40,18 @@ jobs:
       - name: Boot SteamOS in QEMU and capture screens
         run: |
           set -e
-          BIOS=$(ls /usr/share/ovmf/OVMF.fd /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd 2>/dev/null | head -1)
-          echo "BIOS=$BIOS"
+          CODE=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd 2>/dev/null | head -1)
+          VARS=$(ls /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd 2>/dev/null | head -1)
+          echo "CODE=$CODE VARS=$VARS"
+          cp "$VARS" /tmp/OVMF_VARS.fd
           qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 6144 \
-            -bios "$BIOS" \
+            -drive if=pflash,format=raw,readonly=on,file="$CODE" \
+            -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
             -drive file="$STEAOS_IMG",format=raw,if=virtio \
             -device virtio-vga -display none -vnc 127.0.0.1:1 \
             -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
-            -daemonize -pidfile /tmp/qemu.pid -D /tmp/qemu.log
+            -daemonize -pidfile /tmp/qemu.pid -D /tmp/qemu.log \
+            2>/tmp/qemu-stderr.log || { echo "qemu failed"; cat /tmp/qemu-stderr.log; exit 1; }
           sleep 5
           cat /tmp/qemu.pid
           for i in $(seq 1 60); do
@@ -70,4 +75,5 @@ jobs:
           path: |
             /tmp/steamos-*.png
             /tmp/qemu.log
+            /tmp/qemu-stderr.log
           if-no-files-found: ignore
