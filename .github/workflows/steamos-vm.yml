@@ -1,0 +1,73 @@
+name: SteamOS VM test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  steamos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache || true
+          df -h /
+
+      - name: Install QEMU and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf unzip curl python3-pip
+          pip3 install vncdotool
+
+      - name: Download SteamOS image
+        run: |
+          set -e
+          curl -L --retry 3 -o /tmp/steamos.zip "https://steamdeck-images.steamos.cloud/recovery/steamdeck-oobe-repair-20260707.10-3.8.14.img.zip"
+          ls -lh /tmp/steamos.zip
+          unzip -o /tmp/steamos.zip -d /tmp/steamos-image
+          find /tmp/steamos-image -maxdepth 2 -type f -printf '%p %s\n'
+          IMG=$(find /tmp/steamos-image -type f -name '*.img' | head -1)
+          test -n "$IMG"
+          echo "STEAOS_IMG=$IMG" >> $GITHUB_ENV
+          ls -lh "$IMG"
+          df -h /
+
+      - name: Boot SteamOS in QEMU and capture screens
+        run: |
+          set -e
+          BIOS=$(ls /usr/share/ovmf/OVMF.fd /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd 2>/dev/null | head -1)
+          echo "BIOS=$BIOS"
+          qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 6144 \
+            -bios "$BIOS" \
+            -drive file="$STEAOS_IMG",format=raw,if=virtio \
+            -device virtio-vga -display none -vnc 127.0.0.1:1 \
+            -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+            -daemonize -pidfile /tmp/qemu.pid -D /tmp/qemu.log
+          sleep 5
+          cat /tmp/qemu.pid
+          for i in $(seq 1 60); do
+            if (echo > /dev/tcp/127.0.0.1/5901) >/dev/null 2>&1; then echo "VNC ready"; break; fi
+            sleep 2
+          done
+          for t in 60 120 180 240 300 360; do
+            sleep 60
+            echo "capturing at ${t}s"
+            vncdotool -s 127.0.0.1::1 capture /tmp/steamos-${t}.png || echo "capture failed at ${t}"
+          done
+          kill $(cat /tmp/qemu.pid) || true
+          ls -lh /tmp/steamos-*.png || true
+          tail -100 /tmp/qemu.log || true
+
+      - name: Upload SteamOS screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: steamos-vm-screens
+          path: |
+            /tmp/steamos-*.png
+            /tmp/qemu.log
+          if-no-files-found: ignore
