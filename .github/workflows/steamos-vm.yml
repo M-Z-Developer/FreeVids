@@ -50,10 +50,13 @@ jobs:
             -drive file="$STEAOS_IMG",format=raw,if=virtio \
             -device virtio-vga -display none -vnc 127.0.0.1:1 \
             -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
-            -daemonize -pidfile /tmp/qemu.pid -D /tmp/qemu.log \
-            2>/tmp/qemu-stderr.log || { echo "qemu failed"; cat /tmp/qemu-stderr.log; exit 1; }
-          sleep 5
-          cat /tmp/qemu.pid
+            -D /tmp/qemu.log > /tmp/qemu-out.log 2>&1 &
+          QPID=$!
+          echo "QEMU_PID=$QPID"
+          sleep 6
+          if ! kill -0 $QPID 2>/dev/null; then
+            echo "QEMU exited early"; cat /tmp/qemu-out.log; tail -100 /tmp/qemu.log || true; exit 1
+          fi
           for i in $(seq 1 60); do
             if (echo > /dev/tcp/127.0.0.1/5901) >/dev/null 2>&1; then echo "VNC ready"; break; fi
             sleep 2
@@ -63,9 +66,9 @@ jobs:
             echo "capturing at ${t}s"
             vncdotool -s 127.0.0.1::1 capture /tmp/steamos-${t}.png || echo "capture failed at ${t}"
           done
-          kill $(cat /tmp/qemu.pid) || true
+          kill $QPID || true
           ls -lh /tmp/steamos-*.png || true
-          tail -100 /tmp/qemu.log || true
+          cat /tmp/qemu-out.log | tail -50 || true
 
       - name: Upload SteamOS screenshots
         if: always()
@@ -75,5 +78,5 @@ jobs:
           path: |
             /tmp/steamos-*.png
             /tmp/qemu.log
-            /tmp/qemu-stderr.log
+            /tmp/qemu-out.log
           if-no-files-found: ignore
