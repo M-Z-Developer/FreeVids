@@ -36,20 +36,18 @@ jobs:
           curl -L --retry 3 -o /tmp/steamos.zip "https://steamdeck-images.steamos.cloud/recovery/steamdeck-oobe-repair-20260707.10-3.8.14.img.zip"
           ls -lh /tmp/steamos.zip
           unzip -o /tmp/steamos.zip -d /tmp/steamos-image
-          find /tmp/steamos-image -maxdepth 2 -type f -printf '%p %s\n'
           IMG=$(find /tmp/steamos-image -type f -name '*.img' | head -1)
           test -n "$IMG"
           echo "STEAOS_IMG=$IMG" >> $GITHUB_ENV
           ls -lh "$IMG"
           df -h /
 
-      - name: Boot SteamOS in QEMU and capture screens
+      - name: Boot SteamOS and capture desktop, files, settings
         run: |
           set -e
-          cat > /tmp/shot.py <<'PY'
-          import json, socket, sys
+          cat > /tmp/drive.py <<'PY'
+          import json, socket, time, subprocess
           from PIL import Image
-          out = sys.argv[1]
           s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
           s.connect('/tmp/qmp.sock')
           f = s.makefile('rwb', buffering=0)
@@ -64,15 +62,61 @@ jobs:
                   if 'return' in r or 'error' in r:
                       return r
           cmd({'execute': 'qmp_capabilities'})
-          ppm = out + '.ppm'
-          r = cmd({'execute': 'screendump', 'arguments': {'filename': ppm}})
-          if 'error' in r:
-              raise RuntimeError(r)
-          Image.open(ppm).save(out)
+          def shot(name):
+              out = '/tmp/steamos-' + name + '.png'
+              ppm = out + '.ppm'
+              r = cmd({'execute': 'screendump', 'arguments': {'filename': ppm}})
+              if 'error' in r:
+                  print('screendump error', r)
+                  return
+              Image.open(ppm).save(out)
+              print('saved', out)
+          def keys(klist):
+              r = cmd({'execute': 'send-key', 'arguments': {'keys': [{'type': 'qcode', 'data': k} for k in klist], 'hold-time': 80}})
+              if 'error' in r:
+                  print('send-key error', klist, r)
+          char_map = {' ': 'spc', '/': 'slash', '-': 'minus', '.': 'dot', '_': 'shift-minus', '=': 'equal'}
+          def typ(text):
+              for ch in text:
+                  if ch in char_map:
+                      q = char_map[ch]
+                      if q.startswith('shift-'):
+                          keys(['shift', q.split('-', 1)[1]])
+                      else:
+                          keys([q])
+                  elif ch.isupper():
+                      keys(['shift', ch.lower()])
+                  else:
+                      keys([ch])
+                  time.sleep(0.06)
+          def enter():
+              keys(['ret'])
+          time.sleep(75)
+          shot('desktop')
+          keys(['meta_l'])
+          time.sleep(2)
+          typ('dolphin')
+          time.sleep(1)
+          enter()
+          time.sleep(8)
+          shot('files')
+          keys(['alt', 'f4'])
+          time.sleep(3)
+          keys(['ctrl', 'alt', 't'])
+          time.sleep(6)
+          shot('terminal')
+          typ('cat /etc/os-release')
+          enter()
+          time.sleep(3)
+          shot('os-release')
+          typ('kinfocenter')
+          enter()
+          time.sleep(10)
+          shot('kinfocenter')
+          print('done')
           PY
           CODE=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd 2>/dev/null | head -1)
           VARS=$(ls /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd 2>/dev/null | head -1)
-          echo "CODE=$CODE VARS=$VARS"
           cp "$VARS" /tmp/OVMF_VARS.fd
           qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 6144 \
             -drive if=pflash,format=raw,readonly=on,file="$CODE" \
@@ -83,23 +127,14 @@ jobs:
             -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
             -D /tmp/qemu.log > /tmp/qemu-out.log 2>&1 &
           QPID=$!
-          echo "QEMU_PID=$QPID"
           sleep 6
-          if ! kill -0 $QPID 2>/dev/null; then
-            echo "QEMU exited early"; cat /tmp/qemu-out.log; tail -100 /tmp/qemu.log || true; exit 1
-          fi
           for i in $(seq 1 60); do
-            if [ -S /tmp/qmp.sock ]; then echo "QMP ready"; break; fi
+            if [ -S /tmp/qmp.sock ]; then break; fi
             sleep 2
           done
-          for t in 60 120 180 240 300 360; do
-            sleep 60
-            echo "capturing at ${t}s"
-            python3 /tmp/shot.py /tmp/steamos-${t}.png || { echo "capture failed at ${t}"; cat /tmp/qemu-out.log | tail -20; }
-          done
+          python3 /tmp/drive.py || { echo "drive failed"; cat /tmp/qemu-out.log | tail -50; }
           kill $QPID || true
           ls -lh /tmp/steamos-*.png || true
-          cat /tmp/qemu-out.log | tail -50 || true
 
       - name: Upload SteamOS screenshots
         if: always()
