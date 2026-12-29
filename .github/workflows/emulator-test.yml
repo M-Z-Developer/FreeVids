@@ -78,15 +78,20 @@ jobs:
             ls -l /tmp/freevids-test.apk
             adb install -r /tmp/freevids-test.apk
             adb shell monkey -p Free.Vids -c android.intent.category.LAUNCHER 1
-            sleep 15
+            sleep 20
             adb shell pidof Free.Vids || true
             adb logcat -c
-            adb shell am start -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=zjJ0pK3OpzQ" Free.Vids
-            sleep 12
-            python3 /home/runner/work/FreeVids/FreeVids/.github/scripts/emulator_tap.py /tmp/window.xml || true
-            sleep 125
-            adb logcat -d -t 6000 | grep -E "FATAL EXCEPTION|AndroidRuntime|ExtractionException|ExoPlaybackException|PlayerErrorHandler|YT_PERF" | tail -150 || true
-            adb exec-out screencap -p > /tmp/freevids-video.png || true
+            # open the exported RouterActivity explicitly to bypass the system chooser
+            adb shell am start -n Free.Vids/org.schabi.newpipe.RouterActivity -a android.intent.action.VIEW -d "https://www.youtube.com/watch?v=XEzSRgTsTU8"
+            sleep 30
+            adb exec-out screencap -p > /tmp/freevids-30s.png || true
+            adb shell dumpsys media_session > /tmp/media-session-30s.txt || true
+            sleep 60
+            adb exec-out screencap -p > /tmp/freevids-90s.png || true
+            sleep 60
+            adb exec-out screencap -p > /tmp/freevids-150s.png || true
+            adb logcat -d -t 12000 | grep -E "FATAL EXCEPTION|AndroidRuntime|ExtractionException|ExoPlaybackException|PlayerErrorHandler|YT_PERF" | tail -250 || true
+            adb shell dumpsys media_session > /tmp/media-session-150s.txt || true
             adb shell pidof Free.Vids || true
             adb logcat -d > /tmp/freevids-logcat.txt || true
 
@@ -96,7 +101,11 @@ jobs:
         with:
           name: emulator-evidence
           path: |
-            /tmp/freevids-video.png
+            /tmp/freevids-30s.png
+            /tmp/freevids-90s.png
+            /tmp/freevids-150s.png
+            /tmp/media-session-30s.txt
+            /tmp/media-session-150s.txt
             /tmp/freevids-logcat.txt
           if-no-files-found: ignore
 
